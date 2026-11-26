@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Install system files tracked in dotfiles: copies ~/.config/system/etc/** to /etc/**.
+# Copies rather than symlinks, since /home may not be mounted when early services (udev) read them.
+set -euo pipefail
+src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/etc"
+
+cd "$src"
+find . -type f -print0 | while IFS= read -r -d '' f; do
+  sudo install -D -m 0644 -o root -g root "$f" "/etc/${f#./}"
+  echo "installed /etc/${f#./}"
+done
+
+if [[ -d $src/modules-load.d ]]; then
+  grep -hv -e '^#' -e '^[[:space:]]*$' "$src"/modules-load.d/*.conf | while read -r mod; do
+    sudo modprobe "$mod" && echo "loaded module $mod"
+  done
+fi
+
+if [[ -d $src/udev ]]; then
+  sudo udevadm control --reload-rules
+  sudo udevadm trigger
+  echo "udev rules reloaded"
+fi

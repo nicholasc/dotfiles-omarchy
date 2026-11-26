@@ -1,0 +1,3 @@
+# Let the logged-in user (uaccess) and the input group use /dev/uinput,
+# e.g. for apps that inject keystrokes (Wispr Flow).
+KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess", GROUP="input", MODE="0660"
