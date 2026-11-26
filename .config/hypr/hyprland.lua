@@ -27,3 +27,7 @@ require("default.hypr.toggles")
 
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
+
+-- >>> whsprflow-arch rules >>>
+dofile("/home/nicholas/.config/hypr/wispr-flow.lua")
+-- <<< whsprflow-arch rules <<<
