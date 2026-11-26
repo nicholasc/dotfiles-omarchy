@@ -4,6 +4,11 @@ This directory (`~/.config`) is the project root. Version control is a bare repo
 `git --git-dir=$HOME/Work/dotfiles --work-tree=$HOME` (alias `dots`). Stage explicit
 paths only; never `add -A` or `add .` (the work tree is all of `$HOME`).
 
+## Commits
+
+- Commit messages are a single line in Conventional Commits form, e.g. `feat(hypr): add Wispr Flow window rules`. No body.
+- Never add agent attribution: no `Co-Authored-By` trailer and no "Generated with" line in commits or PRs.
+
 ## Agent skills
 
 ### Issue tracker
