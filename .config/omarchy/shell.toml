@@ -4,3 +4,7 @@ base-size = 11
 [notifications]
 # Hairline ~1 physical px outline at 1.57 scale (windows use general.border_size = 0 in hypr/looknfeel.lua).
 border-width = 0.65
+
+[lock]
+# Password field outline (default 3px; 0.65 ≈ 1 physical px at 1.57 scale); applies to idle, typing and error states.
+border-width = 0.65
