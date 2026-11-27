@@ -52,10 +52,11 @@ systemctl --user daemon-reload
 systemctl --user enable --now slack-theme.service
 echo "slack-theme.service enabled"
 
-# Re-apply the current theme so user templates (~/.config/omarchy/themed/*.tpl,
-# e.g. slack.css) are rendered and the theme-set hooks run.
-omarchy theme set "$(omarchy theme current)" >/dev/null
-echo "theme re-applied: $(omarchy theme current)"
+# Apply the default theme (tracked in ~/.config/omarchy/themes/) so user templates
+# (~/.config/omarchy/themed/*.tpl, e.g. slack.css) are rendered and the theme-set hooks run.
+default_theme="retro-82-forest"
+omarchy theme set "$default_theme" >/dev/null
+echo "theme set: $(omarchy theme current)"
 
 # Pick up user shell plugins (charbOS menu button) and the bar layout.
 omarchy restart shell >/dev/null 2>&1 || true
