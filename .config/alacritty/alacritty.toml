@@ -10,7 +10,7 @@ osc52 = "CopyPaste"
 normal = { family = "Iosevka Nerd Font" }
 bold = { family = "Iosevka Nerd Font" }
 italic = { family = "Iosevka Nerd Font" }
-size = 8
+size = 9
 
 [window]
 padding.x = 14
