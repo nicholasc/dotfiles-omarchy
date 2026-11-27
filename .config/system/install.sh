@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
-# Install packages and system files tracked in dotfiles: copies ~/.config/system/etc/** to /etc/**.
+# Install packages and system files tracked in dotfiles: copies ~/.config/system/etc/** to /etc/**,
+# then sets up the user services, theme-generated files and charbOS boot branding.
 # Copies rather than symlinks, since /home may not be mounted when early services (udev) read them.
+# Safe to re-run.
 set -euo pipefail
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/etc"
 
 # Packages from the official repos.
-packages=(capitaine-cursors)
+#   nodejs:      runs ~/.local/bin/slack-theme and darkreader-theme (otherwise only a dependency of yt-dlp)
+#   librsvg, imagemagick: render the charbOS logos in charbos-boot-theme
+packages=(capitaine-cursors nodejs librsvg imagemagick)
 sudo pacman -S --needed --noconfirm "${packages[@]}"
+
+# Packages from the AUR.
+aur_packages=(slack-desktop)
+omarchy pkg aur add "${aur_packages[@]}"
 
 # Cursor theme for GTK apps; Hyprland's own is set in ~/.config/hypr/looknfeel.lua.
 gsettings set org.gnome.desktop.interface cursor-theme capitaine-cursors
@@ -38,3 +46,28 @@ if [[ -d $src/udev ]]; then
   sudo udevadm trigger
   echo "udev rules reloaded"
 fi
+
+# User services tracked in ~/.config/systemd/user (Slack theme injector).
+systemctl --user daemon-reload
+systemctl --user enable --now slack-theme.service
+echo "slack-theme.service enabled"
+
+# Re-apply the current theme so user templates (~/.config/omarchy/themed/*.tpl,
+# e.g. slack.css) are rendered and the theme-set hooks run.
+omarchy theme set "$(omarchy theme current)" >/dev/null
+echo "theme re-applied: $(omarchy theme current)"
+
+# Pick up user shell plugins (charbOS menu button) and the bar layout.
+omarchy restart shell >/dev/null 2>&1 || true
+echo "omarchy shell restarted"
+
+# charbOS boot branding: Plymouth splash/unlock + Limine, in the current theme's colours.
+"$HOME/.local/bin/charbos-boot-theme"
+
+cat <<'EOF'
+
+Manual steps left:
+  - Open Slack from the launcher and log in (it uses ~/.local/share/slack-themed).
+  - Dark Reader: Settings → Advanced → Export settings to ~/.config/omarchy/darkreader/base.json,
+    run darkreader-theme, then import ~/Downloads/darkreader-omarchy.json.
+EOF
