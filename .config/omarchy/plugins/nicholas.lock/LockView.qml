@@ -21,15 +21,18 @@ Item {
   property bool syncingPasswordText: false
 
   readonly property string placeholderText: Commons.I18n.t("lock.enterPassword")
-  readonly property int fieldWidth: 381
-  readonly property int fieldHeight: 67
+  // Password field is 70% of the stock Omarchy size (381x67).
+  readonly property real fieldScale: 0.7
+  readonly property int fieldPadding: Math.round(18 * fieldScale)
+  readonly property int fieldWidth: Math.round(381 * fieldScale)
+  readonly property int fieldHeight: Math.round(67 * fieldScale)
   readonly property int outlineThickness: 3
-  readonly property int fieldFontSize: Math.round(Style.font.heading * 1.125)
-  readonly property int passwordDotFontSize: Math.round(Style.font.heading * 1.33)
-  readonly property int passwordDotLetterSpacing: Math.round(Style.font.heading * 0.19)
+  readonly property int fieldFontSize: Math.round(Style.font.heading * 1.125 * fieldScale)
+  readonly property int passwordDotFontSize: Math.round(Style.font.heading * 1.33 * fieldScale)
+  readonly property int passwordDotLetterSpacing: Math.round(Style.font.heading * 0.19 * fieldScale)
   // Space to keep clear on each side of the field for the fingerprint icon
   // (icon width plus a gap) so the centered dots never run under it.
-  readonly property real fingerprintReserve: fingerprintConfigured ? Math.round(fingerprintIcon.implicitWidth + 12) : 0
+  readonly property real fingerprintReserve: fingerprintConfigured ? Math.round(fingerprintIcon.implicitWidth + 12 * fieldScale) : 0
   // Shrink the dots to fit once the password outgrows the field, so every
   // keystroke stays visible — otherwise long passwords clip with no feedback.
   readonly property real passwordDotScale: dotMetrics.advanceWidth > 0
@@ -155,9 +158,9 @@ Item {
         anchors.topMargin: inputField.borderTop
         // Reserve the fingerprint icon's width on both sides so the centered
         // dots stay symmetric and never slide under the icon as they grow.
-        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve
+        anchors.rightMargin: inputField.borderRight + root.fieldPadding + root.fingerprintReserve
         anchors.bottomMargin: inputField.borderBottom
-        anchors.leftMargin: inputField.borderLeft + 18 + root.fingerprintReserve
+        anchors.leftMargin: inputField.borderLeft + root.fieldPadding + root.fingerprintReserve
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: TextInput.AlignHCenter
         activeFocusOnPress: true
@@ -231,7 +234,7 @@ Item {
         objectName: "fingerprintIndicator"
         textFormat: Text.PlainText
         anchors.right: parent.right
-        anchors.rightMargin: inputField.borderRight + 18
+        anchors.rightMargin: inputField.borderRight + root.fieldPadding
         anchors.verticalCenter: parent.verticalCenter
         visible: root.fingerprintConfigured
         text: root.fingerprintUnavailable ? "󰺱" : "󰈷"
