@@ -1,0 +1,81 @@
+#!/bin/bash
+# Brand the boot screens as charbOS in the current Omarchy theme's colours.
+#
+#   Plymouth (splash + LUKS unlock): mono Spark + wordmark in the theme
+#     foreground on the theme background, applied with `omarchy plymouth set`.
+#   Limine (boot menu): "charbOS" branding and the theme's colours in
+#     /boot/limine.conf (backed up first). Entry names are left alone.
+#
+# Run it yourself after changing theme if you want the boot screens to follow;
+# it needs sudo and rebuilds the initramfs, so it is not run on every theme-set.
+
+set -euo pipefail
+
+COLORS="$HOME/.local/state/omarchy/current/theme/colors.toml"
+LOGO_DIR="$HOME/.config/charbos/logo"
+WORK="$HOME/.local/state/charbos/boot"
+
+declare -A C
+while IFS=$'\t' read -r key value; do C[$key]=$value; done \
+  < <(omarchy-theme-color --file "$COLORS" --all)
+
+hex() { local v="${C[$1]}"; v="${v#\#}"; echo "${v:0:6}" | tr 'A-F' 'a-f'; }
+
+bg=$(hex background)
+fg=$(hex foreground)
+accent=$(hex accent)
+muted=$(hex dark_foreground)
+
+# --- Plymouth logo: 128px Spark, gap, wordmark ~100px wide, all in fg --------
+mkdir -p "$WORK"
+sed "s/currentColor/#$fg/g" "$LOGO_DIR/spark-mono.svg" >"$WORK/spark.svg"
+rsvg-convert -w 128 -h 128 "$WORK/spark.svg" -o "$WORK/spark.png"
+magick "$LOGO_DIR/png/wordmark-mono-white@2x.png" -trim +repage \
+  -fill "#$fg" -colorize 100 -resize 100x "$WORK/wordmark.png"
+magick -background none "$WORK/spark.png" \
+  \( -size 1x32 xc:none \) "$WORK/wordmark.png" \
+  -gravity center -append +repage "$WORK/logo.png"
+
+echo "Plymouth: background #$bg, text #$fg"
+omarchy plymouth set "#$bg" "#$fg" "$WORK/logo.png"
+
+# --- Limine ------------------------------------------------------------------
+palette="$(hex color0);$(hex color1);$(hex color2);$(hex color3);$(hex color4);$(hex color5);$(hex color6);$(hex color7)"
+bright="$(hex color8);$(hex color9);$(hex color10);$(hex color11);$(hex color12);$(hex color13);$(hex color14);$(hex color15)"
+
+conf=/boot/limine.conf
+stamp=$(date +%Y%m%d-%H%M%S)
+sudo cp "$conf" "$conf.charbos-bak.$stamp"
+
+set_key() {
+  local key="$1" value="$2"
+  if sudo grep -q "^$key:" "$conf"; then
+    sudo sed -i "s|^$key:.*|$key: $value|" "$conf"
+  else
+    # Global options must precede the first entry ("/...").
+    sudo sed -i "0,/^\//s||$key: $value\n&|" "$conf"
+  fi
+}
+
+set_key interface_branding "charbOS"
+set_key interface_branding_color "$fg"
+set_key interface_help_color "$muted"
+set_key interface_help_color_bright "$accent"
+set_key term_background "$bg"
+set_key backdrop "$bg"
+set_key term_foreground "$fg"
+set_key term_foreground_bright "$fg"
+set_key term_background_bright "$(hex lighter_background)"
+set_key term_palette "$palette"
+set_key term_palette_bright "$bright"
+
+if sudo grep -qsE '^ENABLE_ENROLL_LIMINE_CONFIG=yes' /etc/default/limine /etc/limine-entry-tool.conf; then
+  sudo limine-enroll-config
+fi
+
+echo "Limine: branded and recoloured (backup: $conf.charbos-bak.$stamp)"
+if sudo grep -q 'machine-id=' "$conf"; then
+  echo "Limine: OS entry carries a machine-id comment (safe to rename in os-release)"
+else
+  echo "Limine: OS entry has NO machine-id comment"
+fi
