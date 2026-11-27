@@ -25,3 +25,6 @@
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
 -- o.bind("SUPER + PERIOD", nil, { panel = "omarchy.emojis" })
+
+-- Hex voice dictation: hold Alt+Space to talk, release to transcribe and paste.
+o.bind_hold("ALT + SPACE", "Hex: start dictation", "hex dictation start", "Hex: stop dictation", "hex dictation stop")
