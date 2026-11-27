@@ -54,10 +54,10 @@
 --   },
 -- })
 
--- Personal tweaks: rounded corners and a thinner border.
+-- Personal tweaks: rounded corners and no window border.
 hl.config({
   general = {
-    border_size = 1,
+    border_size = 0,
     gaps_in = 2,
     gaps_out = 3,
   },
