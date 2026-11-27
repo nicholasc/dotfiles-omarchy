@@ -1,0 +1,5 @@
+#!/bin/bash
+# Re-apply the themed tmux pane border colours after a theme switch.
+f="$HOME/.local/state/omarchy/current/theme/tmux-borders.conf"
+[[ -f $f ]] && tmux list-sessions >/dev/null 2>&1 && tmux source-file "$f" >/dev/null 2>&1
+exit 0
