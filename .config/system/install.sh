@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
-# Install system files tracked in dotfiles: copies ~/.config/system/etc/** to /etc/**.
+# Install packages and system files tracked in dotfiles: copies ~/.config/system/etc/** to /etc/**.
 # Copies rather than symlinks, since /home may not be mounted when early services (udev) read them.
 set -euo pipefail
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/etc"
+
+# Packages from the official repos.
+packages=(capitaine-cursors)
+sudo pacman -S --needed --noconfirm "${packages[@]}"
+
+# Cursor theme for GTK apps; Hyprland's own is set in ~/.config/hypr/looknfeel.lua.
+gsettings set org.gnome.desktop.interface cursor-theme capitaine-cursors
+echo "cursor theme set to capitaine-cursors"
 
 cd "$src"
 find . -type f -print0 | while IFS= read -r -d '' f; do

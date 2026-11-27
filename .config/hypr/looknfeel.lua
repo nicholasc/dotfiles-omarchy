@@ -65,3 +65,7 @@ hl.config({
     rounding = 4,
   },
 })
+
+-- Cursor theme: Capitaine (installed by ~/.config/system/install.sh).
+-- Use "capitaine-cursors-light" for the white variant.
+hl.env("XCURSOR_THEME", "capitaine-cursors")
