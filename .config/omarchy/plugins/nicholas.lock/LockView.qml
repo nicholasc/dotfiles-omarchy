@@ -21,14 +21,16 @@ Item {
   property bool syncingPasswordText: false
 
   readonly property string placeholderText: Commons.I18n.t("lock.enterPassword")
-  // Password field is 70% of the stock Omarchy size (381x67).
-  readonly property real fieldScale: 0.7
+  // Password field is 40% of the stock Omarchy size (381x67).
+  readonly property real fieldScale: 0.4
+  // Text doesn't scale below this, so it stays readable in the tiny field.
+  readonly property int minFieldFontSize: 9
   readonly property int fieldPadding: Math.round(18 * fieldScale)
   readonly property int fieldWidth: Math.round(381 * fieldScale)
   readonly property int fieldHeight: Math.round(67 * fieldScale)
   readonly property int outlineThickness: 3
-  readonly property int fieldFontSize: Math.round(Style.font.heading * 1.125 * fieldScale)
-  readonly property int passwordDotFontSize: Math.round(Style.font.heading * 1.33 * fieldScale)
+  readonly property int fieldFontSize: Math.max(minFieldFontSize, Math.round(Style.font.heading * 1.125 * fieldScale))
+  readonly property int passwordDotFontSize: Math.max(minFieldFontSize, Math.round(Style.font.heading * 1.33 * fieldScale))
   readonly property int passwordDotLetterSpacing: Math.round(Style.font.heading * 0.19 * fieldScale)
   // Space to keep clear on each side of the field for the fingerprint icon
   // (icon width plus a gap) so the centered dots never run under it.
