@@ -62,7 +62,7 @@ hl.config({
     gaps_out = 1,
   },
   decoration = {
-    rounding = 4,
+    rounding = 6,
   },
 })
 
