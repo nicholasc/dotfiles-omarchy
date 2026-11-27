@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// Keep the current Omarchy theme injected into Slack desktop.
+//
+// Slack is launched (see ~/.local/share/applications/slack.desktop) with a
+// DevTools port on 127.0.0.1. This daemon attaches to every Slack client page,
+// injects ~/.local/state/omarchy/current/theme/slack.css as a <style>, and
+// re-injects after page loads and whenever the CSS changes. SIGUSR1 (sent by
+// the theme-set hook) forces an immediate re-read.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+
+const PORT = Number(process.env.SLACK_THEME_PORT || 9339);
+const CSS_FILE = path.join(os.homedir(), '.local/state/omarchy/current/theme/slack.css');
+const POLL_MS = 2000;
+const STYLE_ID = 'omarchy-theme';
+
+let css = '';
+const sessions = new Map(); // target id -> { ws, send }
+
+function readCss() {
+  try {
+    return fs.readFileSync(CSS_FILE, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
+function injectExpression(text) {
+  return `(() => {
+    const apply = () => {
+      let s = document.getElementById(${JSON.stringify(STYLE_ID)});
+      if (!s) { s = document.createElement('style'); s.id = ${JSON.stringify(STYLE_ID)}; }
+      s.textContent = ${JSON.stringify(text)};
+      (document.head || document.documentElement).appendChild(s);
+    };
+    if (document.documentElement) apply();
+    else document.addEventListener('DOMContentLoaded', apply, { once: true });
+  })()`;
+}
+
+function inject(session) {
+  session.send('Runtime.evaluate', { expression: injectExpression(css) });
+}
+
+function attach(target) {
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  let nextId = 1;
+  const session = {
+    ws,
+    send: (method, params = {}) => {
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ id: nextId++, method, params }));
+    },
+  };
+  sessions.set(target.id, session);
+
+  ws.onopen = () => {
+    session.send('Page.enable');
+    inject(session);
+  };
+  ws.onmessage = (event) => {
+    let msg;
+    try { msg = JSON.parse(event.data); } catch { return; }
+    if (msg.method === 'Page.domContentEventFired' || msg.method === 'Page.loadEventFired') inject(session);
+  };
+  const drop = () => sessions.delete(target.id);
+  ws.onclose = drop;
+  ws.onerror = drop;
+}
+
+async function tick() {
+  const latest = readCss();
+  if (latest !== css) {
+    css = latest;
+    for (const session of sessions.values()) inject(session);
+  }
+
+  let targets;
+  try {
+    const res = await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(1000) });
+    targets = await res.json();
+  } catch {
+    return; // Slack not running (or not started with the port)
+  }
+
+  for (const target of targets) {
+    if (target.type !== 'page' || !target.url.startsWith('https://app.slack.com/')) continue;
+    if (!target.webSocketDebuggerUrl || sessions.has(target.id)) continue;
+    attach(target);
+  }
+}
+
+process.on('SIGUSR1', () => {
+  css = readCss();
+  for (const session of sessions.values()) inject(session);
+});
+
+css = readCss();
+(async function loop() {
+  for (;;) {
+    await tick().catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+  }
+})();

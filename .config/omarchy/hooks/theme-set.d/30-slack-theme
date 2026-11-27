@@ -1,0 +1,4 @@
+#!/bin/bash
+# Push the new theme's slack.css into the running Slack right away.
+systemctl --user kill -s USR1 slack-theme.service >/dev/null 2>&1
+exit 0
