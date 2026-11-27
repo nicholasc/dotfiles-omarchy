@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "nicholas.charbos-menu",
+  "name": "charbOS menu button",
+  "version": "1.0.0",
+  "author": "nicholas",
+  "description": "Bar button with the charbOS Spark mark that opens the Omarchy menu",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "charbOS menu",
+    "description": "Launches the Omarchy menu",
+    "category": "Compositor",
+    "allowMultiple": false
+  }
+}
