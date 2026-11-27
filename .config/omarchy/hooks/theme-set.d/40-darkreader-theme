@@ -1,0 +1,7 @@
+#!/bin/bash
+# Regenerate the Dark Reader import file for the new theme and say where it is.
+[[ -f $HOME/.config/omarchy/darkreader/base.json ]] || exit 0
+out=$("$HOME/.local/bin/darkreader-theme" 2>/dev/null) || exit 0
+notify-send -a "Dark Reader" "Dark Reader colors updated" \
+  "Import ${out/#$HOME/\~} in Dark Reader → Settings → Advanced → Import settings" >/dev/null 2>&1
+exit 0

@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+// Build a Dark Reader settings file whose colors match the current Omarchy theme.
+//
+// Dark Reader has no external API, so the result is imported by hand:
+// Dark Reader → Settings → Advanced → Import settings.
+//
+// Base: your own Dark Reader export at ~/.config/omarchy/darkreader/base.json.
+// Dark Reader resets any setting missing from an import to its default, so the
+// base carries everything else (site lists, presets, fonts) through unchanged;
+// only the theme colors and dark/light mode are replaced.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { execFileSync } = require('node:child_process');
+
+const HOME = os.homedir();
+const BASE = path.join(HOME, '.config/omarchy/darkreader/base.json');
+const COLORS = path.join(HOME, '.local/state/omarchy/current/theme/colors.toml');
+const OUT = process.argv[2] || path.join(HOME, 'Downloads/darkreader-omarchy.json');
+
+if (!fs.existsSync(BASE)) {
+  console.error(`darkreader-theme: no base settings at ${BASE} (export them from Dark Reader first)`);
+  process.exit(1);
+}
+
+const colors = Object.fromEntries(
+  execFileSync('omarchy-theme-color', ['--file', COLORS, '--all'], { encoding: 'utf8' })
+    .trim()
+    .split('\n')
+    .map((line) => line.split('\t')),
+);
+
+const settings = JSON.parse(fs.readFileSync(BASE, 'utf8'));
+const theme = (settings.theme ??= {});
+const light = colors.mode === 'light';
+
+theme.mode = light ? 0 : 1;
+if (light) {
+  theme.lightSchemeBackgroundColor = colors.background;
+  theme.lightSchemeTextColor = colors.foreground;
+} else {
+  theme.darkSchemeBackgroundColor = colors.background;
+  theme.darkSchemeTextColor = colors.foreground;
+}
+theme.selectionColor = colors.selection_background || colors.selection || 'auto';
+
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, JSON.stringify(settings, null, 4) + '\n');
+console.log(OUT);
