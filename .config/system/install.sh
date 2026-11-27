@@ -10,6 +10,15 @@ find . -type f -print0 | while IFS= read -r -d '' f; do
   echo "installed /etc/${f#./}"
 done
 
+for group in input; do
+  if id -nG "$USER" | grep -qw "$group"; then
+    echo "$USER already in group $group"
+  else
+    sudo usermod -aG "$group" "$USER"
+    echo "added $USER to group $group (log out and back in to apply)"
+  fi
+done
+
 if [[ -d $src/modules-load.d ]]; then
   grep -hv -e '^#' -e '^[[:space:]]*$' "$src"/modules-load.d/*.conf | while read -r mod; do
     sudo modprobe "$mod" && echo "loaded module $mod"
