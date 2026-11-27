@@ -58,10 +58,10 @@
 hl.config({
   general = {
     border_size = 1,
-    gaps_in = 3,
-    gaps_out = 6,
+    gaps_in = 2,
+    gaps_out = 3,
   },
   decoration = {
-    rounding = 8,
+    rounding = 4,
   },
 })
