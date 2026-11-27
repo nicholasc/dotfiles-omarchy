@@ -1,8 +1,13 @@
 # Omarchy dotfiles
 
-This directory (`~/.config`) is the project root. Version control is a bare repo:
-`git --git-dir=$HOME/Work/dotfiles --work-tree=$HOME` (alias `dots`). Stage explicit
-paths only; never `add -A` or `add .` (the work tree is all of `$HOME`).
+Sessions start in `~/.config`, but the repo spans `$HOME`: it tracks `~/.config` plus a
+few `~/.local` paths (`bin/` scripts, `share/applications/` desktop entries). These
+instructions stay in `~/.config` so they don't load in unrelated projects under `$HOME`.
+
+Version control is a bare repo:
+`git --git-dir=$HOME/Work/dotfiles --work-tree=$HOME` (alias `dots`). Repo paths are
+relative to `$HOME` (e.g. `.config/hypr/bindings.lua`, `.local/bin/slack-theme`). Stage
+explicit paths only; never `add -A` or `add .` (the work tree is all of `$HOME`).
 
 ## Commits
 
