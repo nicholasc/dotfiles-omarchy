@@ -1,0 +1,6 @@
+[font]
+base-size = 11
+
+[notifications]
+# Hairline ~1 physical px outline at 1.57 scale (windows use general.border_size = 0 in hypr/looknfeel.lua).
+border-width = 0.65
