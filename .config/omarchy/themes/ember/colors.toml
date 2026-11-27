@@ -1,0 +1,35 @@
+# charbOS "Ember": signature theme (Coal / Bone / Ember).
+mode = "dark"
+
+accent = "#FF6A2B"            # Ember 500: active borders, focus
+selection = "#3A2418"         # ember-tinted selection on coal
+muted = "#8C847B"             # Ash 400: secondary text
+
+background = "#0E0D0C"        # Coal 950
+dark_background = "#0A0908"
+darker_background = "#070606"
+lighter_background = "#171513" # Coal 900: raised surfaces, inputs
+
+foreground = "#F2EEE9"        # Bone 100
+dark_foreground = "#8C847B"   # Ash 400
+light_foreground = "#B8B0A7"  # Ash 300
+bright_foreground = "#F2EEE9"
+
+hyprland_active_border = "rgba(FF6A2Bff)"
+hyprland_inactive_border = "rgba(23201Dff)"
+
+red = "#E5484D"
+yellow = "#E8B04A"
+orange = "#FFB347"            # Glow 300: secondary highlight
+green = "#8DB660"
+cyan = "#5FB3A9"
+blue = "#6C9BD2"
+magenta = "#C783C0"
+brown = "#8A5A3C"
+
+bright_red = "#FF6B6E"
+bright_yellow = "#F5C76A"
+bright_green = "#A9D17C"
+bright_cyan = "#7FCBC1"
+bright_blue = "#8DB4E2"
+bright_magenta = "#DCA0D6"
